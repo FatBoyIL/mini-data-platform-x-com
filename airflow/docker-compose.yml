@@ -1,0 +1,23 @@
+# Lightweight local Airflow (standalone mode: webserver + scheduler + SQLite in one container).
+# NOT yet tested on this PC (Docker was not installed when the project was created).
+#
+#   cd airflow
+#   docker compose up -d        # UI: http://localhost:8080  (admin password: docker compose logs | findstr password)
+#   docker compose down
+services:
+  airflow:
+    image: apache/airflow:2.10.5-python3.12
+    command: standalone
+    ports:
+      - "8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      # installed at container start (slow the first time)
+      _PIP_ADDITIONAL_REQUIREMENTS: "dbt>=2.0.6 duckdb"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./profiles.yml:/opt/airflow/project/airflow/profiles.yml:ro
+      - ../dbt_project:/opt/airflow/project/dbt_project
+      - ../scripts:/opt/airflow/project/scripts
+      - ../data:/opt/airflow/project/data

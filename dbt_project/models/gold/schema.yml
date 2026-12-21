@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: dim_date
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  # ---------- Star schema ----------
+  - name: dim_campaign_star
+    columns:
+      - name: campaign_id
+        data_tests: [unique, not_null]
+      - name: channel_group_name
+        data_tests: [not_null]
+  - name: fct_marketing_daily_star
+    columns:
+      - name: activity_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: campaign_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_campaign_star')
+                field: campaign_id
+
+  # ---------- Snowflake schema ----------
+  - name: dim_channel_group_sf
+    columns:
+      - name: channel_group_id
+        data_tests: [unique, not_null]
+  - name: dim_channel_sf
+    columns:
+      - name: channel_id
+        data_tests: [unique, not_null]
+      - name: channel_group_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_channel_group_sf')
+                field: channel_group_id
+  - name: dim_campaign_sf
+    columns:
+      - name: campaign_id
+        data_tests: [unique, not_null]
+      - name: channel_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_channel_sf')
+                field: channel_id
+  - name: fct_marketing_daily_sf
+    columns:
+      - name: activity_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: campaign_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_campaign_sf')
+                field: campaign_id

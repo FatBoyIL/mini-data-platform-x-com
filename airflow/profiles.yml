@@ -1,0 +1,8 @@
+# dbt profile used INSIDE the Airflow container only (your PC uses ~/.dbt/profiles.yml)
+mini_data_platform:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: /opt/airflow/project/data/warehouse.duckdb
+      threads: 4

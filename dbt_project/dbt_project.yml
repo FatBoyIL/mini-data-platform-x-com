@@ -1,0 +1,29 @@
+name: mini_data_platform
+version: "1.0.0"
+config-version: 2
+profile: mini_data_platform
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Folder with the Bronze Parquet files, relative to dbt_project/ (override with env var MDP_RAW_PATH)
+  raw_path: "{{ env_var('MDP_RAW_PATH', '../data/raw') }}"
+
+models:
+  mini_data_platform:
+    bronze:
+      +materialized: view
+      +schema: bronze
+    silver:
+      +materialized: view
+      +schema: silver
+    gold:
+      +materialized: table
+      +schema: gold

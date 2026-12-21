@@ -1,0 +1,10 @@
+[project]
+name = "mini-data-platform"
+version = "0.1.0"
+description = "Local practice data platform: dbt + DuckDB + Iceberg + Airflow skeleton"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "dbt>=2.0.6",
+    "duckdb>=2.0.1",
+]
