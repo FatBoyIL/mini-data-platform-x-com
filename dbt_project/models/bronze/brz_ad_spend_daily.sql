@@ -1,2 +1,1 @@
--- Bronze: raw ad_spend_daily.parquet exactly as landed (no cleaning)
-select * from {{ raw_parquet('ad_spend_daily') }}
+select * from read_csv_auto('../data/raw/ad_spend_daily.csv', header=true)

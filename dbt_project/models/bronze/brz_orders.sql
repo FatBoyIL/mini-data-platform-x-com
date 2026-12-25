@@ -1,2 +1,1 @@
--- Bronze: raw orders.parquet exactly as landed (no cleaning)
-select * from {{ raw_parquet('orders') }}
+select * from read_csv_auto('../data/raw/orders.csv', header=true)

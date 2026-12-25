@@ -1,2 +1,1 @@
--- Bronze: raw campaigns.parquet exactly as landed (no cleaning)
-select * from {{ raw_parquet('campaigns') }}
+select * from read_xlsx('../data/raw/campaigns.xlsx', header=true)

@@ -1,2 +1,1 @@
--- Bronze: raw channels.parquet exactly as landed (no cleaning)
-select * from {{ raw_parquet('channels') }}
+select * from read_csv_auto('../data/raw/channels.csv', header=true)

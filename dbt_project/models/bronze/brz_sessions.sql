@@ -1,2 +1,1 @@
--- Bronze: raw sessions.parquet exactly as landed (no cleaning)
-select * from {{ raw_parquet('sessions') }}
+select * from read_json_auto('../data/raw/sessions.jsonl')
