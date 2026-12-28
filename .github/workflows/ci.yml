@@ -1,0 +1,90 @@
+name: CI (dbt build + SQLFluff)
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dbt-ci:
+    name: dbt build & test (DuckDB)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install dbt-duckdb and data-gen dependencies
+        run: |
+          uv venv .venv --python 3.12
+          uv pip install --python .venv/bin/python dbt-core dbt-duckdb duckdb openpyxl
+
+      - name: Generate synthetic raw data (Bronze sources)
+        run: |
+          .venv/bin/python scripts/generate_data.py
+          .venv/bin/python scripts/generate_email_events.py
+          .venv/bin/python scripts/convert_raw_formats.py
+
+      - name: Create ephemeral CI dbt profiles.yml
+        run: |
+          mkdir -p "${{ runner.temp }}/dbt_profiles"
+          cat <<'EOF' > "${{ runner.temp }}/dbt_profiles/profiles.yml"
+          mini_data_platform:
+            target: ci
+            outputs:
+              ci:
+                type: duckdb
+                path: ../data/warehouse.duckdb
+                threads: 4
+                extensions:
+                  - excel
+          EOF
+
+      - name: Run dbt debug
+        working-directory: dbt_project
+        env:
+          DBT_PROFILES_DIR: ${{ runner.temp }}/dbt_profiles
+        run: ../.venv/bin/dbt debug
+
+      - name: Run dbt build (models + schema & custom tests)
+        working-directory: dbt_project
+        env:
+          DBT_PROFILES_DIR: ${{ runner.temp }}/dbt_profiles
+        run: ../.venv/bin/dbt build
+
+  sqlfluff-lint:
+    name: SQLFluff lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install SQLFluff
+        run: |
+          uv venv .venv --python 3.12
+          uv pip install --python .venv/bin/python sqlfluff
+
+      - name: Lint dbt SQL models
+        run: .venv/bin/sqlfluff lint dbt_project/models
