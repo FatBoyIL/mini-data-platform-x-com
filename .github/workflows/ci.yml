@@ -53,6 +53,12 @@ jobs:
                   - excel
           EOF
 
+      - name: Install dbt packages
+        working-directory: dbt_project
+        env:
+          DBT_PROFILES_DIR: ${{ runner.temp }}/dbt_profiles
+        run: ../.venv/bin/dbt deps
+
       - name: Run dbt debug
         working-directory: dbt_project
         env:

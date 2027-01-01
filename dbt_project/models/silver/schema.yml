@@ -29,6 +29,11 @@ models:
                 field: channel_id
   - name: stg_ad_spend_daily
     columns:
+      - name: spend_usd
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
       - name: activity_date
         data_tests: [not_null]
       - name: campaign_id
@@ -66,6 +71,14 @@ models:
               arguments:
                 to: ref('stg_campaigns')
                 field: campaign_id
+  - name: stg_email_events
+    # The generator creates 30,000 sends with at most one open and one click each.
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 30000
+            max_value: 90000
+    columns:
       - name: event_type
         data_tests:
           - accepted_values:
