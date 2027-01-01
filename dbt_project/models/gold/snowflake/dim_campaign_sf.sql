@@ -6,4 +6,4 @@ select
     c.start_date,
     ch.channel_id
 from {{ ref('stg_campaigns') }} c
-join {{ ref('dim_channel_sf') }} ch on ch.channel_id = c.channel_id
+inner join {{ ref('dim_channel_sf') }} ch on c.channel_id = ch.channel_id

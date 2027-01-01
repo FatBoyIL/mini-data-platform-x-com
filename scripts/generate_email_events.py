@@ -59,7 +59,7 @@ def main() -> None:
                 FROM sends
                 WHERE random() < 0.12
             )
-            SELECT * FROM events ORDER BY event_ts, event_id
+            SELECT * REPLACE (CAST(event_ts AS DATE) AS event_date) FROM events ORDER BY event_ts, event_id
         ) TO '{p("email_events")}' (FORMAT parquet)
     """)
 

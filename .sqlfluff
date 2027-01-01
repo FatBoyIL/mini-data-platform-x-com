@@ -1,0 +1,36 @@
+[sqlfluff]
+dialect = duckdb
+templater = jinja
+sql_file_exts = .sql
+max_line_length = 120
+# Keep rules practical and beginner-friendly (skip noisy rules on Bronze SELECT * and positional GROUP BY)
+exclude_rules = AL01, AM04, AM06, RF04, ST06
+
+[sqlfluff:indentation]
+indent_unit = space
+tab_space_size = 4
+indented_joins = False
+indented_using_on = True
+template_blocks_indent = True
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+load_macros_from_path = dbt_project/macros
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.types]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:aliasing.column]
+aliasing = explicit
