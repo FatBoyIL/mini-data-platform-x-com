@@ -9,5 +9,5 @@ select
     g.channel_group_id,
     g.channel_group_name
 from {{ ref('stg_campaigns') }} c
-join {{ ref('stg_channels') }} ch on ch.channel_id = c.channel_id
-join {{ ref('stg_channel_groups') }} g on g.channel_group_id = ch.channel_group_id
+inner join {{ ref('stg_channels') }} ch on c.channel_id = ch.channel_id
+inner join {{ ref('stg_channel_groups') }} g on ch.channel_group_id = g.channel_group_id
